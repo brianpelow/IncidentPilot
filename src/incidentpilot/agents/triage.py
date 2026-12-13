@@ -1,13 +1,20 @@
-"""Triage agent â€” classifies incident severity and affected services."""
+"""Triage agent - classifies incident severity and affected services."""
 
 from __future__ import annotations
 
-from incidentpilot.models.incident import Incident, TriageResult
 from incidentpilot.core.config import PilotConfig
-
+from incidentpilot.models.incident import Incident, TriageResult
 
 SEVERITY_KEYWORDS = {
-    "critical": ["down", "outage", "unavailable", "breach", "data loss", "payment failure", "complete failure"],
+    "critical": [
+        "down",
+        "outage",
+        "unavailable",
+        "breach",
+        "data loss",
+        "payment failure",
+        "complete failure",
+    ],
     "high": ["degraded", "slow", "latency", "spike", "elevated", "partial", "intermittent"],
     "medium": ["warning", "increased", "unusual", "anomaly", "approaching"],
     "low": ["informational", "minor", "cosmetic", "non-urgent"],
@@ -25,6 +32,7 @@ def _ai_triage(incident: Incident, config: PilotConfig) -> TriageResult:
     """Use Claude to triage the incident."""
     try:
         from openai import OpenAI
+
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.openrouter_api_key)
         prompt = f"""You are an SRE triaging an incident for a {config.industry} platform.
 
@@ -47,6 +55,7 @@ Return only valid JSON, no other text."""
             messages=[{"role": "user", "content": prompt}],
         )
         import json
+
         data = json.loads(message.choices[0].message.content)
         return TriageResult(**data)
     except Exception:

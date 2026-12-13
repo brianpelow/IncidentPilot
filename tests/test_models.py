@@ -1,7 +1,12 @@
 """Tests for incident data models."""
 
 from incidentpilot.models.incident import (
-    Incident, TriageResult, EscalationResult, RunbookResult, PostmortemResult, IncidentResponse
+    EscalationResult,
+    Incident,
+    IncidentResponse,
+    PostmortemResult,
+    RunbookResult,
+    TriageResult,
 )
 
 
