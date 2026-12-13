@@ -13,7 +13,7 @@ class PilotConfig(BaseModel):
     pagerduty_token: str = Field("", description="PagerDuty API token")
     runbook_dir: str = Field("runbooks", description="Path to runbook files")
     industry: str = Field("fintech", description="Industry context")
-    model: str = Field("claude-sonnet-4-20250514", description="Claude model to use")
+    model: str = Field("claude-sonnet-5-5", description="Claude model to use")
     max_tokens: int = Field(1024, description="Max tokens per agent response")
 
     @classmethod

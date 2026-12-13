@@ -26,7 +26,7 @@ Built for SRE teams in regulated financial services and manufacturing.
 ## Quick start
 
 ```bash
-pip install IncidentPilot
+pip install git+https://github.com/brianpelow/IncidentPilot
 export ANTHROPIC_API_KEY=your_key
 incident-pilot --title "Payment latency spike" --service payments-service
 ```
