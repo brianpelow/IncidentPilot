@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from datetime import datetime
-from incidentpilot.models.incident import Incident, IncidentResponse
-from incidentpilot.agents.triage import triage_incident
+
 from incidentpilot.agents.escalation import escalate_incident
-from incidentpilot.agents.runbook import fetch_runbook
 from incidentpilot.agents.postmortem import draft_postmortem
+from incidentpilot.agents.runbook import fetch_runbook
+from incidentpilot.agents.triage import triage_incident
 from incidentpilot.core.config import PilotConfig
+from incidentpilot.models.incident import Incident, IncidentResponse
 
 
 def run_incident_workflow(incident: Incident, config: PilotConfig) -> IncidentResponse:

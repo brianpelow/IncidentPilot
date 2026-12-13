@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime
+
 from pydantic import BaseModel, Field
-from typing import Optional
 
 
 class Incident(BaseModel):
@@ -65,9 +65,9 @@ class IncidentResponse(BaseModel):
     """Complete incident response package."""
 
     incident: Incident
-    triage: Optional[TriageResult] = None
-    escalation: Optional[EscalationResult] = None
-    runbook: Optional[RunbookResult] = None
-    postmortem: Optional[PostmortemResult] = None
+    triage: TriageResult | None = None
+    escalation: EscalationResult | None = None
+    runbook: RunbookResult | None = None
+    postmortem: PostmortemResult | None = None
     status: str = Field("pending")
-    completed_at: Optional[str] = None
+    completed_at: str | None = None

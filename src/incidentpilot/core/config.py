@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 from pydantic import BaseModel, Field
 
 
@@ -17,7 +18,7 @@ class PilotConfig(BaseModel):
     max_tokens: int = Field(1024, description="Max tokens per agent response")
 
     @classmethod
-    def from_env(cls) -> "PilotConfig":
+    def from_env(cls) -> PilotConfig:
         return cls(
             openrouter_api_key=os.environ.get("OPENROUTER_API_KEY", ""),
             pagerduty_token=os.environ.get("PAGERDUTY_TOKEN", ""),

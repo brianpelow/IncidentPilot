@@ -1,12 +1,12 @@
-"""Runbook agent â€” retrieves and summarizes relevant runbooks."""
+"""Runbook agent - retrieves and summarizes relevant runbooks."""
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from incidentpilot.models.incident import Incident, TriageResult, RunbookResult
 from incidentpilot.core.config import PilotConfig
+from incidentpilot.models.incident import Incident, RunbookResult, TriageResult
 
 
 def fetch_runbook(
@@ -45,6 +45,7 @@ def _find_runbook(incident: Incident, triage: TriageResult, runbook_dir: Path) -
 def _ai_summarize_runbook(content: str, incident: Incident, config: PilotConfig) -> RunbookResult:
     try:
         from openai import OpenAI
+
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.openrouter_api_key)
         prompt = f"""Summarize this runbook for an on-call engineer responding to: {incident.title}
 
@@ -61,6 +62,7 @@ Return a JSON object with:
 Return only valid JSON."""
 
         import json
+
         message = client.chat.completions.create(
             model=config.model,
             max_tokens=600,
@@ -77,7 +79,7 @@ def _extract_runbook_steps(content: str, incident: Incident) -> RunbookResult:
     for line in content.splitlines():
         stripped = line.strip()
         if stripped.startswith(("1.", "2.", "3.", "4.", "5.", "6.", "7.", "-", "*")):
-            clean = re.sub(r'^[\d\.\-\*\s]+', '', stripped).strip()
+            clean = re.sub(r"^[\d\.\-\*\s]+", "", stripped).strip()
             if len(clean) > 10:
                 steps.append(clean)
     return RunbookResult(
@@ -85,18 +87,25 @@ def _extract_runbook_steps(content: str, incident: Incident) -> RunbookResult:
         runbook_name=f"{incident.service}-runbook",
         key_steps=steps[:7] if steps else ["Follow standard incident procedure"],
         estimated_resolution_minutes=30,
-        escalation_triggers=["No improvement after 30 minutes", "Impact spreading to additional services"],
+        escalation_triggers=[
+            "No improvement after 30 minutes",
+            "Impact spreading to additional services",
+        ],
     )
 
 
 def _generic_runbook(incident: Incident, triage: TriageResult) -> RunbookResult:
-    steps = triage.recommended_actions[:5] if triage.recommended_actions else [
-        "Check service health dashboards",
-        "Review recent deployments",
-        "Check error rates and latency",
-        "Verify database connectivity",
-        "Consider rollback if deployment-related",
-    ]
+    steps = (
+        triage.recommended_actions[:5]
+        if triage.recommended_actions
+        else [
+            "Check service health dashboards",
+            "Review recent deployments",
+            "Check error rates and latency",
+            "Verify database connectivity",
+            "Consider rollback if deployment-related",
+        ]
+    )
     return RunbookResult(
         runbook_found=False,
         runbook_name="generic-incident-runbook",

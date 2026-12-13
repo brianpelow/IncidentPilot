@@ -1,8 +1,8 @@
 """Tests for the coordinator agent."""
 
+from incidentpilot.agents.coordinator import run_incident_workflow
 from incidentpilot.core.config import PilotConfig
 from incidentpilot.models.incident import Incident
-from incidentpilot.agents.coordinator import run_incident_workflow
 
 
 def test_workflow_returns_complete_response() -> None:
@@ -19,7 +19,7 @@ def test_workflow_returns_complete_response() -> None:
 def test_workflow_sets_severity() -> None:
     config = PilotConfig()
     incident = Incident(title="Complete payment outage", service="payments-service")
-    response = run_incident_workflow(incident, config)
+    run_incident_workflow(incident, config)
     assert incident.severity in ("critical", "high", "medium", "low")
 
 

@@ -1,10 +1,17 @@
-"""Postmortem agent â€” drafts structured post-mortem documents."""
+"""Postmortem agent - drafts structured post-mortem documents."""
 
 from __future__ import annotations
 
 from datetime import datetime
-from incidentpilot.models.incident import Incident, TriageResult, EscalationResult, RunbookResult, PostmortemResult
+
 from incidentpilot.core.config import PilotConfig
+from incidentpilot.models.incident import (
+    EscalationResult,
+    Incident,
+    PostmortemResult,
+    RunbookResult,
+    TriageResult,
+)
 
 
 def draft_postmortem(
@@ -28,8 +35,10 @@ def _ai_postmortem(
     config: PilotConfig,
 ) -> PostmortemResult:
     try:
-        from openai import OpenAI
         import json
+
+        from openai import OpenAI
+
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.openrouter_api_key)
 
         prompt = f"""You are an SRE writing a blameless post-mortem for a {config.industry} engineering team.
@@ -37,7 +46,7 @@ def _ai_postmortem(
 Incident: {incident.title}
 Service: {incident.service}
 Severity: {triage.severity}
-Affected services: {', '.join(triage.affected_services)}
+Affected services: {", ".join(triage.affected_services)}
 Impact: {triage.impact_summary}
 On-call team: {escalation.oncall_team}
 Runbook used: {runbook.runbook_name}
@@ -83,7 +92,10 @@ def _template_postmortem(
         timeline=[
             f"{now} - Incident triggered: {incident.title}",
             f"{now} - Triage completed, severity classified as {triage.severity}",
-            f"{now} - {escalation.oncall_team} paged via {', '.join(escalation.notification_channels[:2])}",
+            (
+                f"{now} - {escalation.oncall_team} paged via "
+                f"{', '.join(escalation.notification_channels[:2])}"
+            ),
             f"{now} - Runbook {runbook.runbook_name} retrieved and executed",
             f"{now} - Service restored, monitoring confirmed stable",
             f"{now} - Post-mortem drafted",
@@ -103,8 +115,12 @@ def _template_postmortem(
             "Implement automated rollback trigger for this failure mode",
         ],
         compliance_notes=(
-            f"This incident must be logged in the change management system within 1 hour per "
-            f"{'FFIEC and SOX requirements' if config.industry == 'fintech' else 'IEC 62443 requirements'}. "
-            f"Post-mortem review required within 5 business days."
+            "This incident must be logged in the change management system within 1 hour per "
+            + (
+                "FFIEC and SOX requirements"
+                if config.industry == "fintech"
+                else "IEC 62443 requirements"
+            )
+            + ". Post-mortem review required within 5 business days."
         ),
     )

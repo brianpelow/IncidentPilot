@@ -1,8 +1,8 @@
 """Tests for escalation agent."""
 
+from incidentpilot.agents.escalation import _resolve_team, escalate_incident
 from incidentpilot.core.config import PilotConfig
 from incidentpilot.models.incident import Incident, TriageResult
-from incidentpilot.agents.escalation import escalate_incident, _resolve_team
 
 
 def test_resolve_payments_team() -> None:

@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from incidentpilot.models.incident import Incident, TriageResult, EscalationResult
 from incidentpilot.core.config import PilotConfig
-
+from incidentpilot.models.incident import EscalationResult, Incident, TriageResult
 
 SERVICE_TEAMS = {
     "payments-service": "payments-team",
@@ -43,7 +42,9 @@ def escalate_incident(
         escalation_path=[f"{team} {level}" for level in path],
         notification_channels=channels,
         bridge_url=f"https://meet.example.com/incident-{incident.id or 'bridge'}",
-        rationale=f"{triage.severity.title()} severity incident on {incident.service} routed to {team}.",
+        rationale=(
+            f"{triage.severity.title()} severity incident on {incident.service} routed to {team}."
+        ),
     )
 
 

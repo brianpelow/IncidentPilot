@@ -1,8 +1,8 @@
 """Tests for triage agent."""
 
+from incidentpilot.agents.triage import _rule_based_triage, triage_incident
 from incidentpilot.core.config import PilotConfig
 from incidentpilot.models.incident import Incident
-from incidentpilot.agents.triage import triage_incident, _rule_based_triage
 
 
 def make_config() -> PilotConfig:
