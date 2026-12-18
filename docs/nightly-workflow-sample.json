@@ -5,7 +5,7 @@
     "service": "payments-service",
     "severity": "high",
     "status": "open",
-    "created_at": "2026-12-17T07:58:15.255913",
+    "created_at": "2026-12-18T07:39:15.067047",
     "description": "Automated nightly workflow validation"
   },
   "triage": {
@@ -55,12 +55,12 @@
     "title": "Post-Mortem: Nightly agent test \u2014 payment latency spike",
     "summary": "A high severity incident affected payments-service and was handled by payments-team. Estimated resolution time: 45 minutes.",
     "timeline": [
-      "07:58 - Incident triggered: Nightly agent test \u2014 payment latency spike",
-      "07:58 - Triage completed, severity classified as high",
-      "07:58 - payments-team paged via #incidents, #payments-team",
-      "07:58 - Runbook generic-incident-runbook retrieved and executed",
-      "07:58 - Service restored, monitoring confirmed stable",
-      "07:58 - Post-mortem drafted"
+      "07:39 - Incident triggered: Nightly agent test \u2014 payment latency spike",
+      "07:39 - Triage completed, severity classified as high",
+      "07:39 - payments-team paged via #incidents, #payments-team",
+      "07:39 - Runbook generic-incident-runbook retrieved and executed",
+      "07:39 - Service restored, monitoring confirmed stable",
+      "07:39 - Post-mortem drafted"
     ],
     "root_cause": "Root cause under investigation for payments-service. See action items.",
     "contributing_factors": [
@@ -79,5 +79,5 @@
     "compliance_notes": "This incident must be logged in the change management system within 1 hour per FFIEC and SOX requirements. Post-mortem review required within 5 business days."
   },
   "status": "complete",
-  "completed_at": "2026-12-17T07:58:15.256042"
+  "completed_at": "2026-12-18T07:39:15.067179"
 }
