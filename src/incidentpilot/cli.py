@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 
 import typer
 from rich.console import Console
 from rich.panel import Panel
 
 from incidentpilot.agents.coordinator import run_incident_workflow
+from incidentpilot.agents.triage import SEVERITY_KEYWORDS
 from incidentpilot.core.config import PilotConfig
 from incidentpilot.models.incident import Incident
 
@@ -27,19 +29,22 @@ def main(
     output_json: bool = typer.Option(False, "--json", help="Output as JSON"),
 ) -> None:
     """Run the full incident response workflow for an incident."""
+    if severity and severity not in SEVERITY_KEYWORDS:
+        raise typer.BadParameter("use critical, high, medium or low", param_hint="--severity")
     config = PilotConfig.from_env()
 
     incident = Incident(
-        id=f"INC-{__import__('datetime').datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
+        id=f"INC-{datetime.now(UTC).strftime('%Y%m%d%H%M%S')}",
         title=title,
         service=service,
         severity=severity,
         description=description,
     )
 
-    console.print(
-        f"\n[bold blue]IncidentPilot[/bold blue] — processing: [yellow]{title}[/yellow]\n"
-    )
+    if not output_json:
+        console.print(
+            f"\n[bold blue]IncidentPilot[/bold blue] — processing: [yellow]{title}[/yellow]\n"
+        )
 
     response = run_incident_workflow(incident, config)
 

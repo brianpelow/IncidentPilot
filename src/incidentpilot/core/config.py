@@ -14,7 +14,7 @@ class PilotConfig(BaseModel):
     pagerduty_token: str = Field("", description="PagerDuty API token")
     runbook_dir: str = Field("runbooks", description="Path to runbook files")
     industry: str = Field("fintech", description="Industry context")
-    model: str = Field("claude-sonnet-5-5", description="Claude model to use")
+    model: str = Field("openrouter/free", description="OpenRouter model for prose")
     max_tokens: int = Field(1024, description="Max tokens per agent response")
 
     @classmethod
@@ -24,6 +24,7 @@ class PilotConfig(BaseModel):
             pagerduty_token=os.environ.get("PAGERDUTY_TOKEN", ""),
             runbook_dir=os.environ.get("RUNBOOK_DIR", "runbooks"),
             industry=os.environ.get("PILOT_INDUSTRY", "fintech"),
+            model=os.environ.get("PILOT_MODEL", "openrouter/free"),
         )
 
     @property

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from incidentpilot.core.config import PilotConfig
 from incidentpilot.models.incident import Incident, TriageResult
 
@@ -22,55 +24,21 @@ SEVERITY_KEYWORDS = {
 
 
 def triage_incident(incident: Incident, config: PilotConfig) -> TriageResult:
-    """Classify incident severity and identify affected services."""
-    if config.has_api_key:
-        return _ai_triage(incident, config)
-    return _rule_based_triage(incident)
+    """Classify an incident from fixed rules.
 
-
-def _ai_triage(incident: Incident, config: PilotConfig) -> TriageResult:
-    """Use Claude to triage the incident."""
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.openrouter_api_key)
-        prompt = f"""You are an SRE triaging an incident for a {config.industry} platform.
-
-Incident: {incident.title}
-Service: {incident.service}
-Description: {incident.description}
-
-Respond with a JSON object containing:
-- severity: one of critical/high/medium/low
-- affected_services: list of service names likely affected
-- impact_summary: 1-2 sentence business impact summary
-- recommended_actions: list of 3-5 immediate actions
-- confidence: high/medium/low
-
-Return only valid JSON, no other text."""
-
-        message = client.chat.completions.create(
-            model=config.model,
-            max_tokens=500,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        import json
-
-        data = json.loads(message.choices[0].message.content)
-        return TriageResult(**data)
-    except Exception:
-        return _rule_based_triage(incident)
-
-
-def _rule_based_triage(incident: Incident) -> TriageResult:
-    """Rule-based fallback triage."""
-    title_lower = incident.title.lower()
+    Severity decides who gets paged, so it never comes from a model. A severity
+    set by the caller wins over the rules.
+    """
+    text = f"{incident.title} {incident.description}".lower()
     severity = "medium"
-
-    for sev, keywords in SEVERITY_KEYWORDS.items():
-        if any(kw in title_lower for kw in keywords):
-            severity = sev
-            break
+    confidence = "low"
+    if incident.severity in SEVERITY_KEYWORDS:
+        severity, confidence = incident.severity, "high"
+    else:
+        for level, keywords in SEVERITY_KEYWORDS.items():
+            if any(re.search(rf"\b{re.escape(kw)}\b", text) for kw in keywords):
+                severity, confidence = level, "medium"
+                break
 
     affected = [incident.service] if incident.service else ["unknown"]
 
@@ -104,5 +72,5 @@ def _rule_based_triage(incident: Incident) -> TriageResult:
         affected_services=affected,
         impact_summary=f"{severity.title()} severity incident affecting {', '.join(affected)}.",
         recommended_actions=actions,
-        confidence="medium",
+        confidence=confidence,
     )

@@ -1,3 +1,5 @@
-# Architecture Decision Records
+# Architecture decision records
 
-This directory contains ADRs for IncidentPilot.
+| Record | Decision |
+|--------|----------|
+| [0001](./0001-severity-is-decided-by-rules-never-by-a-model.md) | Severity is decided by rules, never by a model |
