@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from incidentpilot.core.config import PilotConfig
 from incidentpilot.models.incident import (
@@ -21,57 +21,34 @@ def draft_postmortem(
     runbook: RunbookResult,
     config: PilotConfig,
 ) -> PostmortemResult:
-    """Draft a structured post-mortem for the incident."""
+    """Draft a post-mortem skeleton. A model may rewrite the summary and nothing else."""
+    draft = _template_postmortem(incident, triage, escalation, runbook, config)
     if config.has_api_key:
-        return _ai_postmortem(incident, triage, escalation, runbook, config)
-    return _template_postmortem(incident, triage, escalation, runbook, config)
+        draft.summary = _ai_summary(incident, triage, draft.summary, config)
+    return draft
 
 
-def _ai_postmortem(
-    incident: Incident,
-    triage: TriageResult,
-    escalation: EscalationResult,
-    runbook: RunbookResult,
-    config: PilotConfig,
-) -> PostmortemResult:
+def _ai_summary(
+    incident: Incident, triage: TriageResult, fallback: str, config: PilotConfig
+) -> str:
+    prompt = (
+        f"Rewrite this incident summary in 2-3 plain sentences for {config.industry} executives. "
+        "Use only these facts. Do not state a cause, a duration or a resolution.\n"
+        f"Title: {incident.title}\nService: {incident.service}\n"
+        f"Severity: {triage.severity}\nDraft: {fallback}"
+    )
     try:
-        import json
-
         from openai import OpenAI
 
         client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.openrouter_api_key)
-
-        prompt = f"""You are an SRE writing a blameless post-mortem for a {config.industry} engineering team.
-
-Incident: {incident.title}
-Service: {incident.service}
-Severity: {triage.severity}
-Affected services: {", ".join(triage.affected_services)}
-Impact: {triage.impact_summary}
-On-call team: {escalation.oncall_team}
-Runbook used: {runbook.runbook_name}
-Estimated resolution: {runbook.estimated_resolution_minutes} minutes
-
-Write a blameless post-mortem as JSON with:
-- title: string
-- summary: 2-3 sentence executive summary
-- timeline: list of 5-7 timeline entries (format: "HH:MM - event description")
-- root_cause: 1-2 sentence root cause statement
-- contributing_factors: list of 3-5 contributing factors
-- action_items: list of 5-7 specific, assignable action items
-- compliance_notes: compliance implications for {config.industry} (SOX, PCI-DSS, FFIEC as relevant)
-
-Return only valid JSON."""
-
         message = client.chat.completions.create(
             model=config.model,
-            max_tokens=800,
+            max_tokens=300,
             messages=[{"role": "user", "content": prompt}],
         )
-        data = json.loads(message.choices[0].message.content)
-        return PostmortemResult(**data)
-    except Exception:
-        return _template_postmortem(incident, triage, escalation, runbook, config)
+        return message.choices[0].message.content or fallback
+    except Exception:  # noqa: BLE001 - prose is optional; any model failure keeps the draft
+        return fallback
 
 
 def _template_postmortem(
@@ -81,31 +58,22 @@ def _template_postmortem(
     runbook: RunbookResult,
     config: PilotConfig,
 ) -> PostmortemResult:
-    now = datetime.utcnow().strftime("%H:%M")
+    now = datetime.now(UTC).strftime("%H:%M")
     return PostmortemResult(
         title=f"Post-Mortem: {incident.title}",
         summary=(
             f"A {triage.severity} severity incident affected {incident.service} "
-            f"and was handled by {escalation.oncall_team}. "
-            f"Estimated resolution time: {runbook.estimated_resolution_minutes} minutes."
+            f"and was routed to {escalation.oncall_team}. Resolution details are to be completed."
         ),
         timeline=[
-            f"{now} - Incident triggered: {incident.title}",
-            f"{now} - Triage completed, severity classified as {triage.severity}",
-            (
-                f"{now} - {escalation.oncall_team} paged via "
-                f"{', '.join(escalation.notification_channels[:2])}"
-            ),
-            f"{now} - Runbook {runbook.runbook_name} retrieved and executed",
-            f"{now} - Service restored, monitoring confirmed stable",
-            f"{now} - Post-mortem drafted",
+            f"{now} UTC - Incident recorded: {incident.title}",
+            f"{now} UTC - Severity classified as {triage.severity}",
+            f"{now} UTC - Routed to {escalation.oncall_team}",
+            "TODO - Mitigation started",
+            "TODO - Service restored",
         ],
         root_cause=f"Root cause under investigation for {incident.service}. See action items.",
-        contributing_factors=[
-            "Insufficient alerting threshold calibration",
-            "Missing automated runbook execution",
-            "Gap in end-to-end monitoring coverage",
-        ],
+        contributing_factors=["TODO - Complete during the review"],
         action_items=[
             f"Review and tune alerting thresholds for {incident.service}",
             "Add automated health check for affected code path",
@@ -115,12 +83,9 @@ def _template_postmortem(
             "Implement automated rollback trigger for this failure mode",
         ],
         compliance_notes=(
-            "This incident must be logged in the change management system within 1 hour per "
-            + (
-                "FFIEC and SOX requirements"
-                if config.industry == "fintech"
-                else "IEC 62443 requirements"
-            )
-            + ". Post-mortem review required within 5 business days."
+            "If this is a computer-security incident at a US bank, check the 36-hour "
+            "notification rule (12 CFR 53, 225 and 304)."
+            if config.industry == "fintech"
+            else "Check the incident reporting duties that apply to this site."
         ),
     )

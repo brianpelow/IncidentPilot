@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field
 
@@ -15,7 +15,7 @@ class Incident(BaseModel):
     service: str = Field("", description="Affected service")
     severity: str = Field("unknown", description="critical/high/medium/low")
     status: str = Field("open", description="open/in-progress/resolved")
-    created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat())
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     description: str = Field("", description="Additional context")
 
 

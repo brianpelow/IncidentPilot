@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 from incidentpilot.agents.escalation import escalate_incident
 from incidentpilot.agents.postmortem import draft_postmortem
@@ -28,5 +28,5 @@ def run_incident_workflow(incident: Incident, config: PilotConfig) -> IncidentRe
     )
 
     response.status = "complete"
-    response.completed_at = datetime.utcnow().isoformat()
+    response.completed_at = datetime.now(UTC).isoformat()
     return response

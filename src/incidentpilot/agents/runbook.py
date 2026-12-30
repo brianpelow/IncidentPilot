@@ -21,9 +21,6 @@ def fetch_runbook(
     if not content:
         return _generic_runbook(incident, triage)
 
-    if config.has_api_key:
-        return _ai_summarize_runbook(content, incident, config)
-
     return _extract_runbook_steps(content, incident)
 
 
@@ -31,47 +28,15 @@ def _find_runbook(incident: Incident, triage: TriageResult, runbook_dir: Path) -
     if not runbook_dir.exists():
         return None
 
-    search_terms = [incident.service.lower(), incident.title.lower().split()[0]]
+    search_terms = [incident.service.lower(), *incident.title.lower().split()[:1]]
     search_terms.extend(s.lower() for s in triage.affected_services)
 
-    for rb_file in runbook_dir.glob("*.md"):
+    for rb_file in sorted(runbook_dir.glob("*.md")):
         stem = rb_file.stem.lower()
-        if any(term in stem for term in search_terms):
+        if any(len(term) > 3 and term in stem for term in search_terms):
             return rb_file.read_text(errors="ignore")
 
     return None
-
-
-def _ai_summarize_runbook(content: str, incident: Incident, config: PilotConfig) -> RunbookResult:
-    try:
-        from openai import OpenAI
-
-        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=config.openrouter_api_key)
-        prompt = f"""Summarize this runbook for an on-call engineer responding to: {incident.title}
-
-Runbook content:
-{content[:3000]}
-
-Return a JSON object with:
-- runbook_found: true
-- runbook_name: string
-- key_steps: list of 5-7 actionable steps
-- estimated_resolution_minutes: integer
-- escalation_triggers: list of conditions that require escalation
-
-Return only valid JSON."""
-
-        import json
-
-        message = client.chat.completions.create(
-            model=config.model,
-            max_tokens=600,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        data = json.loads(message.choices[0].message.content)
-        return RunbookResult(**data)
-    except Exception:
-        return _extract_runbook_steps(content, incident)
 
 
 def _extract_runbook_steps(content: str, incident: Incident) -> RunbookResult:
