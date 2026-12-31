@@ -5,7 +5,7 @@
     "service": "payments-service",
     "severity": "high",
     "status": "open",
-    "created_at": "2026-12-30T08:54:07.434492",
+    "created_at": "2026-12-31T08:52:31.205715+00:00",
     "description": "Automated nightly workflow validation"
   },
   "triage": {
@@ -53,20 +53,17 @@
   },
   "postmortem": {
     "title": "Post-Mortem: Nightly agent test \u2014 payment latency spike",
-    "summary": "A high severity incident affected payments-service and was handled by payments-team. Estimated resolution time: 45 minutes.",
+    "summary": "A high severity incident affected payments-service and was routed to payments-team. Resolution details are to be completed.",
     "timeline": [
-      "08:54 - Incident triggered: Nightly agent test \u2014 payment latency spike",
-      "08:54 - Triage completed, severity classified as high",
-      "08:54 - payments-team paged via #incidents, #payments-team",
-      "08:54 - Runbook generic-incident-runbook retrieved and executed",
-      "08:54 - Service restored, monitoring confirmed stable",
-      "08:54 - Post-mortem drafted"
+      "08:52 UTC - Incident recorded: Nightly agent test \u2014 payment latency spike",
+      "08:52 UTC - Severity classified as high",
+      "08:52 UTC - Routed to payments-team",
+      "TODO - Mitigation started",
+      "TODO - Service restored"
     ],
     "root_cause": "Root cause under investigation for payments-service. See action items.",
     "contributing_factors": [
-      "Insufficient alerting threshold calibration",
-      "Missing automated runbook execution",
-      "Gap in end-to-end monitoring coverage"
+      "TODO - Complete during the review"
     ],
     "action_items": [
       "Review and tune alerting thresholds for payments-service",
@@ -76,8 +73,8 @@
       "Review on-call rotation for payments-team",
       "Implement automated rollback trigger for this failure mode"
     ],
-    "compliance_notes": "This incident must be logged in the change management system within 1 hour per FFIEC and SOX requirements. Post-mortem review required within 5 business days."
+    "compliance_notes": "If this is a computer-security incident at a US bank, check the 36-hour notification rule (12 CFR 53, 225 and 304)."
   },
   "status": "complete",
-  "completed_at": "2026-12-30T08:54:07.434641"
+  "completed_at": "2026-12-31T08:52:31.206066+00:00"
 }
