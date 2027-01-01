@@ -5,7 +5,7 @@
     "service": "payments-service",
     "severity": "high",
     "status": "open",
-    "created_at": "2026-12-31T08:52:31.205715+00:00",
+    "created_at": "2027-01-01T09:09:42.614220+00:00",
     "description": "Automated nightly workflow validation"
   },
   "triage": {
@@ -55,9 +55,9 @@
     "title": "Post-Mortem: Nightly agent test \u2014 payment latency spike",
     "summary": "A high severity incident affected payments-service and was routed to payments-team. Resolution details are to be completed.",
     "timeline": [
-      "08:52 UTC - Incident recorded: Nightly agent test \u2014 payment latency spike",
-      "08:52 UTC - Severity classified as high",
-      "08:52 UTC - Routed to payments-team",
+      "09:09 UTC - Incident recorded: Nightly agent test \u2014 payment latency spike",
+      "09:09 UTC - Severity classified as high",
+      "09:09 UTC - Routed to payments-team",
       "TODO - Mitigation started",
       "TODO - Service restored"
     ],
@@ -76,5 +76,5 @@
     "compliance_notes": "If this is a computer-security incident at a US bank, check the 36-hour notification rule (12 CFR 53, 225 and 304)."
   },
   "status": "complete",
-  "completed_at": "2026-12-31T08:52:31.206066+00:00"
+  "completed_at": "2027-01-01T09:09:42.614592+00:00"
 }
